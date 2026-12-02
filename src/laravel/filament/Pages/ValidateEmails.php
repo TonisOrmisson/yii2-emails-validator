@@ -41,6 +41,12 @@ final class ValidateEmails extends Page
         return __('Bulk e-mail validation');
     }
 
+    /** The navigation group, then the page, as the admin's other pages show their place. */
+    public function getBreadcrumbs(): array
+    {
+        return [static::getNavigationGroup(), $this->getTitle()];
+    }
+
     /** @return array<string, string> */
     protected function getViewData(): array
     {

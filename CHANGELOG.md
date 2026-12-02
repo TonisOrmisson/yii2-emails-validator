@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.2 - 2026-12-02
+
+- The Laravel bulk e-mail validation page shows breadcrumbs (Tools > Bulk e-mail validation), as the other admin pages do.
+
 ## 2.4.1 - 2026-11-25
 
 - Composer dist archives leave out tests, docs and development tool and CI configuration (`.gitattributes` `export-ignore`); nothing the module needs at runtime changes.
