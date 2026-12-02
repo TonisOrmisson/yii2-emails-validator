@@ -17,10 +17,10 @@
   "require": {
     "php": ">=8.3.0",
     "ext-intl": "*",
-    "yiisoft/yii2": "~2.0.5",
     "egulias/email-validator": "^3|^4"
   },
   "require-dev": {
+    "yiisoft/yii2": "~2.0.5",
     "andmemasin/yii2-myabstract": "^10.0",
     "codeception/codeception": "^5.0",
     "codeception/module-filesystem": "^3.0.0",
@@ -50,6 +50,7 @@
     }
   },
   "suggest": {
+    "yiisoft/yii2": "Yii hosts: the Yii module, see CHANGELOG.md 2.5.0",
     "illuminate/container": "Required only when using the optional Laravel adapter.",
     "illuminate/routing": "Required only when using the optional Laravel adapter.",
     "filament/filament": "for the e-mail validation page in a Laravel host's Filament panel (EmailsValidatorPlugin)"

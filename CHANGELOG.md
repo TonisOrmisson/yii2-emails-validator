@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0 - 2026-12-02
+
+- `yiisoft/yii2` moved from `require` to `suggest` (and `require-dev`): the Laravel adapter (provider, API controller, Filament plugin and page) loads no Yii class, so a Laravel host installs no Yii package. A Yii host requires `yiisoft/yii2` in its own root (every Yii application does); nothing else changes. A test runs the adapter in a process where any Yii class load fails.
+- README: the exact Laravel host steps (provider, `config/emailsvalidator.php`, plugin and its ability, `php artisan filament:assets`).
+
 ## 2.4.2 - 2026-12-02
 
 - The Laravel bulk e-mail validation page shows breadcrumbs (Tools > Bulk e-mail validation), as the other admin pages do.
