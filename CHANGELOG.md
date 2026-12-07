@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1 - 2026-12-07
+
+- The Laravel bulk e-mail validation page (`/validate-emails`) shows its content in a Filament section (a card), as the other admin pages do, instead of directly on the page background.
+
 ## 2.5.0 - 2026-12-02
 
 - `yiisoft/yii2` moved from `require` to `suggest` (and `require-dev`): the Laravel adapter (provider, API controller, Filament plugin and page) loads no Yii class, so a Laravel host installs no Yii package. A Yii host requires `yiisoft/yii2` in its own root (every Yii application does); nothing else changes. A test runs the adapter in a process where any Yii class load fails.
