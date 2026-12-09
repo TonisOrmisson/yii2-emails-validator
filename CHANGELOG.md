@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 - 2026-12-09
+
+Laravel-only major; see `UPGRADE.md`.
+
+- Package renamed `andmemasin/yii2-emails-validator` to `andmemasin/emails-validator`; requires `illuminate/*` ^13.
+- Namespace root `Andmemasin\EmailsValidator` with the standard Laravel package layout: `EmailsValidatorServiceProvider` (package discovery), `Http\Controllers\`, `Filament\`, `Validation\`, `routes/api.php`, `resources/views/`. The `laravel\` segment is gone.
+- `EmailValidationApiResponder` folded into `EmailValidationController` (`EmailValidationController::INVALID`); the API answers as before.
+- Removed: the Yii module, its page and POST form, models, asset bundle, Yii API path `/emailsvalidator/api/v1/email-validations`, the console command `yii emailsvalidator/validate`, and the Yii server in the OpenAPI file.
+- Tests: PHPUnit with Orchestra Testbench instead of Codeception.
+
 ## 2.5.1 - 2026-12-07
 
 - The Laravel bulk e-mail validation page (`/validate-emails`) shows its content in a Filament section (a card), as the other admin pages do, instead of directly on the page background.
