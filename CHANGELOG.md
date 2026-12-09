@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.0 - 2026-12-09
+
+Restores the features of the 2.x Yii module that 3.0 left out.
+
+- Artisan command `emailsvalidator:validate {email}` (was `yii emailsvalidator/validate`): every check on one address, green "Address X is valid" with exit code 0, red "Address X is not valid!" with exit code 1; an empty address or "0" throws `ErrorException('need an address here!')` as before. It calls the same `EmailValidationService` as the API.
+- The page component as the old page: an "Input" card with a Show/hide button (the input is hidden after results and shown again after an error), a row number column, every space in an address highlighted, the DNS and spoof columns only when that check ran, the old labels and hints ("One e-mail address per line", "Checking DNS will increase processing time"), and after a check the two messages "There were {count} e-mail addresses that failed validation!" (only with failures) and "Checked {count} e-mails in {duration}!".
+- The line "0" is left out of the page's results and counts, as the old page did; the API still returns it.
+- `EmailsValidatorPlugin::make()->displayFlashMessages(false)` turns the two messages off (the old `displayFlashMessages`; on by default).
+- Translations: every component text goes through `__()` in the Blade view; the package ships `lang/et.json` (loaded with `loadJsonTranslationsFrom`, a host's own `lang/et.json` wins).
+- A missing or wrong CSRF token on `POST /api/v1/email-validations` answers 400 `{"message": "Unable to verify your data submission."}` as the 2.x API did, not Laravel's 419 (`Http\Middleware\CsrfMismatchAsBadRequest`, first in the route's middleware). Documented in the OpenAPI file.
+
 ## 3.0.1 - 2026-12-09
 
 - An incomplete `config/emailsvalidator.php` (missing, empty or blank middleware, non-positive `max_input_kb`) no longer stops the app at boot: package discovery runs the provider in every app that installs the package. The API (before it reads any input) and the Filament page throw the same `InvalidArgumentException` instead (`EmailsValidatorServiceProvider::assertConfigured()`). A complete config works as before.

@@ -17,7 +17,7 @@ POST /api/v1/email-validations
 ```
 
 The endpoint accepts `text_input`, `check_dns`, `check_spoof` and
-`display_only_problems`, and returns the documented `200` result or `422`
+`display_only_problems`, and returns the documented `200` result, `400` for a missing or wrong CSRF token or `422`
 field-error response. The OpenAPI 3.1 document is at
 `resources/openapi/email-validation-v1.json`.
 
@@ -58,7 +58,18 @@ The page needs `filament/filament` in the host. A host takes four steps:
    `public/js/andmemasin/emailsvalidator`.
 
 The page passes `apiBase`, `csrfToken` and `assetBase` to the component
-itself; the host sets nothing else. A host without Filament can render the
+itself; the host sets nothing else. After a check the page shows "There were
+{count} e-mail addresses that failed validation!" and "Checked {count} e-mails
+in {duration}!"; `EmailsValidatorPlugin::make('siteAdmin')->displayFlashMessages(false)`
+turns them off. The component texts are translated with `__()` (the package
+ships `lang/et.json`; a host's own JSON catalog wins).
+
+One address from the command line, with every check (exit code 0 when valid, 1
+when not):
+
+```bash
+php artisan emailsvalidator:validate someone@example.com
+``` A host without Filament can render the
 `emailsvalidator::index` Blade view with non-empty values for those three and
 serve `resources/ui` at `assetBase`.
 

@@ -1,5 +1,13 @@
 # Upgrade
 
+## 3.0 to 3.1.0
+
+Nothing to change. Run `php artisan filament:assets` (a Filament host does it on
+`composer install` and `update`) so the new component files are published.
+Optional: `EmailsValidatorPlugin::make('siteAdmin')->displayFlashMessages(false)`
+hides the messages after a check, as `displayFlashMessages => false` did in 2.x.
+A host that checked for 419 on a CSRF failure of the API now gets 400, as in 2.x.
+
 ## 2.x to 3.0.0
 
 3.0.0 is a Laravel-only package. The Yii2 module is removed.
@@ -43,8 +51,8 @@ asset path `public/js/andmemasin/emailsvalidator`.
   `EmailAddress` and `EmailsValidationForm`, and the Yii API path
   `POST /emailsvalidator/api/v1/email-validations` (the OpenAPI file lists only
   `/api/v1`).
-- The Yii console command `yii emailsvalidator/validate <email>`. It has no
-  Laravel replacement; the API and the page validate the same way.
+- The Yii console command `yii emailsvalidator/validate <email>`. 3.1.0 brings
+  it back as `php artisan emailsvalidator:validate <email>`.
 
 ### Data migrations
 
