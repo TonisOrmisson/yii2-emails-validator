@@ -17,4 +17,9 @@
             <directory>src</directory>
         </include>
     </source>
+    <php>
+        <!-- the php container exports the dev database settings: tests never use them -->
+        <server name="DB_CONNECTION" value="sqlite" force="true"/>
+        <server name="DB_DATABASE" value=":memory:" force="true"/>
+    </php>
 </phpunit>
