@@ -38,6 +38,18 @@
               }
             }
           },
+          "400": {
+            "description": "The CSRF token is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["message"],
+                  "properties": {"message": {"type": "string", "const": "Unable to verify your data submission."}}
+                }
+              }
+            }
+          },
           "422": {
             "description": "The request is invalid.",
             "content": {

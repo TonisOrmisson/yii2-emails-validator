@@ -6,6 +6,7 @@ namespace Andmemasin\EmailsValidator\Tests\Feature;
 
 use Andmemasin\EmailsValidator\EmailsValidatorServiceProvider;
 use Andmemasin\EmailsValidator\Http\Controllers\EmailValidationController;
+use Andmemasin\EmailsValidator\Http\Middleware\CsrfMismatchAsBadRequest;
 use Andmemasin\EmailsValidator\Tests\TestCase;
 use Andmemasin\EmailsValidator\Validation\EmailValidationService;
 use Illuminate\Testing\TestResponse;
@@ -32,8 +33,24 @@ final class EmailValidationApiTest extends TestCase
 
         self::assertCount(1, $routes);
         self::assertSame(['POST'], $routes[0]->methods());
-        self::assertSame(['api', 'web'], $routes[0]->middleware());
+        self::assertSame([CsrfMismatchAsBadRequest::class, 'api', 'web'], $routes[0]->middleware());
         self::assertSame(EmailValidationController::class, $routes[0]->getActionName());
+    }
+
+    public function testAMissingOrWrongCsrfTokenIs400AsTheOldApiAnswered(): void
+    {
+        // Laravel skips the CSRF check while unit tests run; outside them it checks it
+        $this->app['env'] = 'production';
+
+        foreach ([[], ['X-CSRF-TOKEN' => 'wrong']] as $headers) {
+            $this->postJson(self::URI, self::PAYLOAD, $headers)
+                ->assertStatus(400)
+                ->assertExactJson(['message' => 'Unable to verify your data submission.']);
+        }
+
+        $this->withSession(['_token' => 'right'])
+            ->postJson(self::URI, self::PAYLOAD, ['X-CSRF-TOKEN' => 'right'])
+            ->assertOk();
     }
 
     public function testProviderBootsWithoutAnyConfig(): void
