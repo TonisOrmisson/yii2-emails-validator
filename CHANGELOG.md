@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 - 2026-12-09
+
+- An incomplete `config/emailsvalidator.php` (missing, empty or blank middleware, non-positive `max_input_kb`) no longer stops the app at boot: package discovery runs the provider in every app that installs the package. The API (before it reads any input) and the Filament page throw the same `InvalidArgumentException` instead (`EmailsValidatorServiceProvider::assertConfigured()`). A complete config works as before.
+
 ## 3.0.0 - 2026-12-09
 
 Laravel-only major; see `UPGRADE.md`.
