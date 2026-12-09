@@ -1,5 +1,5 @@
 {
-  "name": "andmemasin/yii2-emails-validator",
+  "name": "andmemasin/emails-validator",
   "type": "library",
   "license": "MIT",
   "description": "Stateless bulk e-mail validation for Laravel: an API and a Filament page",
@@ -19,19 +19,41 @@
   "require": {
     "php": ">=8.3.0",
     "ext-intl": "*",
-    "egulias/email-validator": "^3|^4"
-  },
-  "require-dev": {
-    "codeception/codeception": "^5.0",
-    "codeception/module-asserts": "^3.0.0",
-    "infection/codeception-adapter": "^0.4.7",
-    "infection/infection": "^0.34",
-    "phpstan/phpstan": "^1.8",
+    "egulias/email-validator": "^3|^4",
     "illuminate/container": "^13.0",
     "illuminate/http": "^13.0",
     "illuminate/routing": "^13.0",
     "illuminate/support": "^13.0",
     "illuminate/view": "^13.0"
+  },
+  "require-dev": {
+    "infection/infection": "^0.34",
+    "orchestra/testbench": "^11.3",
+    "phpstan/phpstan": "^2.0",
+    "phpunit/phpunit": "^12.5"
+  },
+  "suggest": {
+    "filament/filament": "for the e-mail validation page in a Laravel host's Filament panel (EmailsValidatorPlugin)"
+  },
+  "autoload": {
+    "psr-4": {
+      "Andmemasin\\EmailsValidator\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Andmemasin\\EmailsValidator\\Tests\\": "tests/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Andmemasin\\EmailsValidator\\EmailsValidatorServiceProvider"
+      ]
+    },
+    "branch-alias": {
+      "dev-master": "3.x-dev"
+    }
   },
   "config": {
     "platform": {
@@ -40,21 +62,6 @@
     "process-timeout": 1800,
     "allow-plugins": {
       "infection/extension-installer": true
-    }
-  },
-  "suggest": {
-    "illuminate/container": "Required only when using the optional Laravel adapter.",
-    "illuminate/routing": "Required only when using the optional Laravel adapter.",
-    "filament/filament": "for the e-mail validation page in a Laravel host's Filament panel (EmailsValidatorPlugin)"
-  },
-  "extra": {
-    "branch-alias": {
-      "dev-master": "2.1.x-dev"
-    }
-  },
-  "autoload": {
-    "psr-4": {
-      "andmemasin\\emailsvalidator\\": "src"
     }
   }
 }

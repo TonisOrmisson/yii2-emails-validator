@@ -1,7 +1,0 @@
-namespace: andmemasin\emailsvalidator
-
-actor: UnitTester
-
-modules:
-    enabled:
-        - Asserts

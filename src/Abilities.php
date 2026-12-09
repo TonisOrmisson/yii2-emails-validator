@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace andmemasin\emailsvalidator;
+namespace Andmemasin\EmailsValidator;
 
 /**
  * The ability name (a Laravel gate) the e-mails validator checks: a stable public contract, never renamed.

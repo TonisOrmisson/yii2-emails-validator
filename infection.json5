@@ -5,17 +5,13 @@
     },
     "timeout": 600,
     "threads": 1,
-    "tmpDir": "tests/_output/infection",
-    "testFramework": "codeception",
-    "testFrameworkExtraArgs": "-c codeception.yml unit",
-    "phpUnit": {
-        "configDir": "."
-    },
+    "tmpDir": ".build/infection",
+    "testFramework": "phpunit",
     "minCoveredMsi": 45,
     "maxTimeouts": 10,
     "logs": {
-        "text": "tests/_output/infection.log",
-        "summaryJson": "tests/_output/infection-summary.json"
+        "text": ".build/infection.log",
+        "summaryJson": ".build/infection-summary.json"
     },
     "mutators": {
         "@default": true

@@ -2,6 +2,7 @@ parameters:
     level: 0
     paths:
         - src
+        - routes
     excludePaths:
         # needs filament/filament, which is only suggested; analysed from the dev shell root
-        - src/laravel/filament/*
+        - src/Filament/*

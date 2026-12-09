@@ -29,15 +29,15 @@ jobs:
       - name: Install dependencies
         run: composer install
 
-      - name: Run tests on PHP container
+      - name: Run tests
         env:
           XDEBUG_MODE: coverage
-        run: tests/_mutation/coverage.sh
+        run: vendor/bin/phpunit --coverage-xml .build/coverage/coverage-xml --log-junit .build/coverage/junit.xml --coverage-clover .build/coverage.xml
 
       - name: Run mutation tests
         env:
           XDEBUG_MODE: coverage
-        run: tests/_mutation/run.sh
+        run: vendor/bin/infection --coverage=.build/coverage --skip-initial-tests --no-interaction --no-progress --show-mutations=0 --logger-github=false
 
       - name: Run static code analysis
         run:  vendor/bin/phpstan
@@ -47,4 +47,5 @@ jobs:
         if: always()
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+          files: .build/coverage.xml
           name: codecov-umbrella # optional

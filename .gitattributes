@@ -3,9 +3,8 @@
 /.github export-ignore
 /.gitignore export-ignore
 /.scrutinizer.yml export-ignore
-/codeception.yml export-ignore
 /infection.json5 export-ignore
-/stan_autoload.php export-ignore
 /phpstan-dev.neon export-ignore
 /phpstan.neon export-ignore
+/phpunit.xml export-ignore
 /.gitattributes export-ignore
