@@ -10,6 +10,7 @@ use Andmemasin\EmailsValidator\Tests\TestCase;
 use Andmemasin\EmailsValidator\Validation\EmailValidationService;
 use Illuminate\Testing\TestResponse;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class EmailValidationApiTest extends TestCase
 {
@@ -35,20 +36,37 @@ final class EmailValidationApiTest extends TestCase
         self::assertSame(EmailValidationController::class, $routes[0]->getActionName());
     }
 
-    public function testProviderRejectsMissingMiddlewareConfigurationAtBoot(): void
+    public function testProviderBootsWithoutAnyConfig(): void
     {
-        $this->app['config']->set('emailsvalidator.middleware', null);
+        // package discovery boots the provider in every app that installs the package
+        $this->app['config']->set('emailsvalidator', null);
 
-        $this->expectException(InvalidArgumentException::class);
         (new EmailsValidatorServiceProvider($this->app))->boot();
+
+        $this->addToAssertionCount(1);
     }
 
-    public function testProviderRejectsEmptyCsrfMiddlewareConfigurationAtBoot(): void
+    /** @return array<string, array{string, mixed}> */
+    public static function incompleteConfig(): array
     {
-        $this->app['config']->set('emailsvalidator.csrf_middleware', []);
+        return [
+            'no config file' => ['emailsvalidator', null],
+            'missing middleware' => ['emailsvalidator.middleware', null],
+            'empty csrf middleware' => ['emailsvalidator.csrf_middleware', []],
+            'blank middleware name' => ['emailsvalidator.middleware', ['api', ' ']],
+            'non-positive maximum' => ['emailsvalidator.max_input_kb', 0],
+        ];
+    }
+
+    #[DataProvider('incompleteConfig')]
+    public function testTheApiFailsBeforeValidatingWhenTheConfigIsIncomplete(string $key, mixed $value): void
+    {
+        $this->app['config']->set($key, $value);
+        $this->app->forgetInstance(EmailValidationService::class);
+        $this->withoutExceptionHandling();
 
         $this->expectException(InvalidArgumentException::class);
-        (new EmailsValidatorServiceProvider($this->app))->boot();
+        $this->postJson(self::URI, self::PAYLOAD);
     }
 
     public function testProviderRejectsNonPositiveConfiguredMaximum(): void

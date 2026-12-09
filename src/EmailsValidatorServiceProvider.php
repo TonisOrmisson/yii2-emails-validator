@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Andmemasin\EmailsValidator;
 
 use Andmemasin\EmailsValidator\Validation\EmailValidationService;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
 
@@ -23,20 +24,28 @@ final class EmailsValidatorServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->configuredMiddleware('emailsvalidator.middleware');
-        $this->configuredMiddleware('emailsvalidator.csrf_middleware');
-        $max = $this->app['config']->get('emailsvalidator.max_input_kb', 128);
-        if (!is_int($max) || $max <= 0) {
-            throw new InvalidArgumentException('emailsvalidator.max_input_kb must be a positive integer.');
-        }
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'emailsvalidator');
         $this->loadRoutesFrom(__DIR__ . '/../routes/api.php');
     }
 
-    /** @return list<string> */
-    private function configuredMiddleware(string $key): array
+    /**
+     * Throws unless `config/emailsvalidator.php` is complete. The API and the page call it, not boot(): package discovery
+     * runs this provider in every app that installs the package, and a missing config must not stop the whole app.
+     */
+    public static function assertConfigured(Repository $config): void
     {
-        $value = $this->app['config']->get($key);
+        self::configuredMiddleware($config, 'emailsvalidator.middleware');
+        self::configuredMiddleware($config, 'emailsvalidator.csrf_middleware');
+        $max = $config->get('emailsvalidator.max_input_kb', 128);
+        if (!is_int($max) || $max <= 0) {
+            throw new InvalidArgumentException('emailsvalidator.max_input_kb must be a positive integer.');
+        }
+    }
+
+    /** @return list<string> */
+    private static function configuredMiddleware(Repository $config, string $key): array
+    {
+        $value = $config->get($key);
         if (is_string($value) && trim($value) !== '') {
             return [$value];
         }

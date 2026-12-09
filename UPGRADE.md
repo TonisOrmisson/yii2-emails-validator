@@ -57,9 +57,9 @@ None: the module has no tables and stores no class names.
 2. `bootstrap/providers.php`: replace
    `andmemasin\emailsvalidator\laravel\EmailValidationServiceProvider::class`
    with `Andmemasin\EmailsValidator\EmailsValidatorServiceProvider::class`, or
-   drop the line: package discovery registers the provider. The provider
-   needs `config/emailsvalidator.php` (README step 2) in every app that
-   installs the package, since discovery registers it there.
+   drop the line: package discovery registers the provider. Without
+   `config/emailsvalidator.php` (README step 2) the API and the page fail;
+   the rest of the app boots.
 3. The Filament panel: import
    `Andmemasin\EmailsValidator\Filament\EmailsValidatorPlugin`.
 4. Any other reference to the old namespace (tests, API doc module lists):

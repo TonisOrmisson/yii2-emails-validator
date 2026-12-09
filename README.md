@@ -30,7 +30,9 @@ The page needs `filament/filament` in the host. A host takes four steps:
    `bootstrap/providers.php`). It registers the API route and the views.
 2. Add `config/emailsvalidator.php`. Both middleware lists are required and
    must not be empty; the route takes them in this order. `max_input_kb` is
-   optional (a positive integer, 128 when absent).
+   optional (a positive integer, 128 when absent). Without a complete config
+   the API and the page fail (`InvalidArgumentException`); the rest of the
+   app boots and runs.
 
    ```php
    return [

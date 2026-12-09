@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Andmemasin\EmailsValidator\Http\Controllers;
 
+use Andmemasin\EmailsValidator\EmailsValidatorServiceProvider;
 use Andmemasin\EmailsValidator\Validation\EmailValidationException;
 use Andmemasin\EmailsValidator\Validation\EmailValidationReport;
 use Andmemasin\EmailsValidator\Validation\EmailValidationRequest;
 use Andmemasin\EmailsValidator\Validation\EmailValidationResult;
 use Andmemasin\EmailsValidator\Validation\EmailValidationService;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,12 +19,16 @@ final class EmailValidationController
     /** The `message` of every 422, as the other modules' APIs answer `{message, errors}`. */
     public const INVALID = 'The given data was invalid.';
 
-    public function __construct(private readonly EmailValidationService $service)
-    {
+    public function __construct(
+        private readonly EmailValidationService $service,
+        private readonly Repository $config,
+    ) {
     }
 
     public function __invoke(Request $request): JsonResponse
     {
+        // before any input is read: without its configured middleware the route would be unprotected
+        EmailsValidatorServiceProvider::assertConfigured($this->config);
         try {
             $payload = $this->decodeJsonObject($request->getContent());
             $validationRequest = EmailValidationRequest::fromArray($payload);
