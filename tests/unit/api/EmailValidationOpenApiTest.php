@@ -15,8 +15,7 @@ final class EmailValidationOpenApiTest extends Unit
 
         $document = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('3.1.0', $document['openapi']);
-        // the base paths as the other modules' OpenAPI files: Laravel first, then the Yii module path
-        self::assertSame(['/api/v1', '/emailsvalidator/api/v1'], array_column($document['servers'] ?? [], 'url'));
+        self::assertSame(['/api/v1'], array_column($document['servers'] ?? [], 'url'));
         self::assertArrayHasKey('/email-validations', $document['paths']);
         self::assertCount(1, $document['paths']);
 

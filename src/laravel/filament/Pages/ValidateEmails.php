@@ -10,7 +10,7 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
 
-/** The Yii SiteController index: the `<emails-validator>` component on the e-mail validation API. */
+/** The `<emails-validator>` component on the e-mail validation API. */
 final class ValidateEmails extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAtSymbol;

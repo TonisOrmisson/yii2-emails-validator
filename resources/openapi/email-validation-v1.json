@@ -6,8 +6,7 @@
     "description": "Stateless e-mail address validation. The host application configures the maximum input size; the default is 128 KB (128 KiB)."
   },
   "servers": [
-    {"url": "/api/v1", "description": "Laravel adapter (EmailValidationServiceProvider)"},
-    {"url": "/emailsvalidator/api/v1", "description": "Yii adapter with the default emailsvalidator module ID"}
+    {"url": "/api/v1", "description": "EmailsValidatorServiceProvider"}
   ],
   "paths": {
     "/email-validations": {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace andmemasin\emailsvalidator;
 
-use Codeception\Stub;
 use Codeception\Test\Unit;
 use Illuminate\Container\Container;
 use Illuminate\Events\Dispatcher;
@@ -15,11 +14,8 @@ use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
 use andmemasin\emailsvalidator\api\EmailValidationApiResponder;
 use andmemasin\emailsvalidator\laravel\EmailValidationServiceProvider;
-use andmemasin\emailsvalidator\controllers\api\EmailValidationController as YiiEmailValidationController;
 use andmemasin\emailsvalidator\laravel\Http\EmailValidationController;
 use andmemasin\emailsvalidator\validation\EmailValidationService;
-use yii\web\Application as YiiApplication;
-use yii\web\Request as YiiRequest;
 
 final class LaravelEmailValidationApiTest extends Unit
 {
@@ -163,27 +159,6 @@ final class LaravelEmailValidationApiTest extends Unit
                 'request' => ['The request body must be a valid JSON object.'],
             ],
         ], $response->getData(true));
-    }
-
-    public function testLaravelResponseMatchesTheYiiResponseForTheSamePayload(): void
-    {
-        $payload = [
-            'text_input' => "good@example.com\nnot-an-email",
-            'check_dns' => false,
-            'check_spoof' => false,
-            'display_only_problems' => false,
-        ];
-        $laravel = $this->callController($payload);
-
-        $application = new YiiApplication(require dirname(__DIR__, 2) . '/_config/test.php');
-        $module = $application->getModule('emailsvalidator');
-        $yii = new YiiEmailValidationController('email-validation', $module);
-        $application->set('request', Stub::make(YiiRequest::class, ['getBodyParams' => $payload]));
-        $application->response->format = \yii\web\Response::FORMAT_JSON;
-        $yiiResponse = $yii->actionIndex();
-
-        self::assertSame($yiiResponse->statusCode, $laravel->getStatusCode());
-        self::assertSame($yiiResponse->data, $laravel->getData(true));
     }
 
     public function testControllerResponseFilteringAndFieldsMatchTheJsonContract(): void

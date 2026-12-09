@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace andmemasin\emailsvalidator;
 
-use Codeception\Stub;
 use Codeception\Test\Unit;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\View\Compilers\BladeCompiler;
 use InvalidArgumentException;
-use yii\web\Application;
-use yii\web\Request;
-use yii\web\UrlManager;
 
 final class EmailsValidatorComponentTest extends Unit
 {
@@ -40,20 +36,10 @@ final class EmailsValidatorComponentTest extends Unit
         self::assertStringContainsString('color', $stylesheet);
     }
 
-    public function testYiiAndLaravelViewsMountTheSameConfiguredComponentSafely(): void
+    public function testTheViewMountsTheConfiguredComponent(): void
     {
-        $yiiView = dirname(__DIR__, 3) . '/src/views/site/index.php';
         $bladeView = dirname(__DIR__, 3) . '/src/laravel/views/index.blade.php';
-
-        self::assertFileExists($yiiView, 'The Yii component view is missing.');
-        self::assertFileExists($bladeView, 'The Laravel component view is missing.');
-
-        $yiiSource = (string) file_get_contents($yiiView);
-        self::assertStringContainsString('<emails-validator', $yiiSource);
-        self::assertStringContainsString('api-base', $yiiSource);
-        self::assertStringContainsString('csrf-token', $yiiSource);
-        self::assertStringContainsString('asset', strtolower($yiiSource));
-        self::assertStringContainsString('Html::encode', $yiiSource);
+        self::assertFileExists($bladeView, 'The component view is missing.');
 
         $bladeSource = (string) file_get_contents($bladeView);
         self::assertStringContainsString('<emails-validator', $bladeSource);
@@ -64,76 +50,6 @@ final class EmailsValidatorComponentTest extends Unit
         self::assertStringContainsString('apiBase', $bladeSource);
         self::assertStringContainsString('csrfToken', $bladeSource);
         self::assertStringContainsString('assetBase', $bladeSource);
-    }
-
-    public function testYiiGetViewRendersEncodedConfiguredAttributes(): void
-    {
-        $request = Stub::make(Request::class, [
-            'getIsPost' => false,
-            'getMethod' => 'GET',
-            'getCsrfToken' => '"><script>alert(1)</script>',
-        ]);
-        $application = \Yii::$app;
-        $originalRequest = $application->get('request');
-        $application->set('request', $request);
-
-        try {
-            $output = $application->getView()->renderFile(
-                dirname(__DIR__, 3) . '/src/views/site/index.php',
-                [],
-            );
-        } finally {
-            $application->set('request', $originalRequest);
-        }
-
-        self::assertStringContainsString('<emails-validator', $output);
-        self::assertStringContainsString('&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;', $output);
-        self::assertStringNotContainsString('<script>alert(1)</script>', $output);
-    }
-
-    public function testYiiGetViewUsesPublicApiBasePathUnderStrictParsing(): void
-    {
-        $application = new Application([
-            'id' => 'emails-validator-api-base-test',
-            'basePath' => dirname(__DIR__, 3),
-            'aliases' => [
-                '@vendor' => dirname(__DIR__, 3) . '/vendor',
-                '@webroot' => dirname(__DIR__, 2) . '/web',
-            ],
-            'modules' => [
-                'emailsvalidator' => ['class' => Module::class],
-            ],
-            'components' => [
-                'request' => ['cookieValidationKey' => 'emails-validator-api-base-test'],
-                'urlManager' => [
-                    'class' => UrlManager::class,
-                    'enablePrettyUrl' => true,
-                    'enableStrictParsing' => true,
-                    'showScriptName' => false,
-                ],
-            ],
-        ]);
-        (new Bootstrap())->bootstrap($application);
-        $application->set('request', Stub::make(Request::class, [
-            'getIsPost' => false,
-            'getMethod' => 'GET',
-            'getBaseUrl' => '',
-            'getCsrfToken' => 'csrf-token',
-        ]));
-
-        $module = $application->getModule('emailsvalidator');
-        self::assertTrue(method_exists($module, 'apiBasePath'));
-        self::assertSame('/emailsvalidator/api/v1/email-validations', $module->apiBasePath());
-        $output = $application->getView()->renderFile(
-            dirname(__DIR__, 3) . '/src/views/site/index.php',
-            [],
-        );
-
-        self::assertStringContainsString(
-            'api-base="/emailsvalidator/api/v1/email-validations"',
-            $output,
-        );
-        self::assertStringNotContainsString('api-base="/emailsvalidator/api/email-validation/index"', $output);
     }
 
     public function testComponentInstancesUseUniqueControlIdsAndMatchingLabelTargets(): void

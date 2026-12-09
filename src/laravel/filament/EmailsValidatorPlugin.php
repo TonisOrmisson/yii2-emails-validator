@@ -17,20 +17,20 @@ use Filament\Support\Assets\Css;
  */
 final class EmailsValidatorPlugin implements Plugin
 {
-    /** The Yii Module::$accessPermissionName default; the host's API middleware should ask the same item. */
+    /** The default ability of the page; the host's API middleware should ask the same one. */
     public const ACCESS_PERMISSION = Abilities::ACCESS;
 
     /** Where `php artisan filament:assets` publishes the `<emails-validator>` files, the view's assetBase. */
     public const ASSET_BASE = 'js/andmemasin/emailsvalidator';
 
-    /** Navigation group of the page, the Yii sidebar's; the host translates it. */
+    /** Navigation group of the page; the host translates it. */
     public const NAVIGATION_GROUP = 'Tools';
 
     private function __construct(public readonly string $permission)
     {
     }
 
-    /** @param string $permission RBAC item of the page, as the Yii module's `accessPermissionName` */
+    /** @param string $permission the ability (Laravel gate) that may open the page */
     public static function make(string $permission = self::ACCESS_PERMISSION): self
     {
         return new self($permission);
