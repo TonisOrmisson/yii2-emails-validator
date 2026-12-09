@@ -7,7 +7,7 @@ emails-validator textarea {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    margin: .5rem 0 1rem;
+    margin: .5rem 0 .25rem;
 }
 
 /* own borders: a host's CSS reset (Tailwind preflight in Filament) removes the browser's */
@@ -75,4 +75,48 @@ emails-validator .success {
 emails-validator .warning {
     background-color: #fff3cd;
     color: #664d03;
+}
+
+emails-validator .card {
+    border: 1px solid #8a8f98;
+    border-radius: .25rem;
+}
+
+emails-validator .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .35rem .5rem;
+    border-bottom: 1px solid #8a8f98;
+}
+
+emails-validator .card-body {
+    padding: .5rem;
+}
+
+emails-validator .toggle {
+    padding: .125rem .5rem;
+    font-size: .875em;
+}
+
+emails-validator .hint {
+    display: block;
+    margin: 0 .35rem .5rem;
+    opacity: .8;
+}
+
+emails-validator .alert {
+    padding: .5rem .75rem;
+    border-radius: .25rem;
+    margin: .5rem 0;
+}
+
+/* every space in an address, as a block of colour */
+emails-validator .space {
+    background-color: #0d6efd;
+}
+
+emails-validator h3 {
+    margin-top: 1rem;
+    font-weight: bold;
 }

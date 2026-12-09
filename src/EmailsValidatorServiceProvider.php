@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Andmemasin\EmailsValidator;
 
+use Andmemasin\EmailsValidator\Console\Commands\ValidateCommand;
 use Andmemasin\EmailsValidator\Validation\EmailValidationService;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +26,10 @@ final class EmailsValidatorServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'emailsvalidator');
+        $this->loadJsonTranslationsFrom(__DIR__ . '/../lang');
+        if ($this->app->runningInConsole()) {
+            $this->commands([ValidateCommand::class]);
+        }
         $this->loadRoutesFrom(__DIR__ . '/../routes/api.php');
     }
 

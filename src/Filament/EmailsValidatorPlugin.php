@@ -26,8 +26,22 @@ final class EmailsValidatorPlugin implements Plugin
     /** Navigation group of the page; the host translates it. */
     public const NAVIGATION_GROUP = 'Tools';
 
+    /** Whether the page shows the "failed" and "checked in" messages after a check (the old module's displayFlashMessages). */
+    private bool $flash_messages = true;
+
     private function __construct(public readonly string $permission)
     {
+    }
+
+    public function displayFlashMessages(bool $display = true): self
+    {
+        $this->flash_messages = $display;
+        return $this;
+    }
+
+    public function shouldDisplayFlashMessages(): bool
+    {
+        return $this->flash_messages;
     }
 
     /** @param string $permission the ability (Laravel gate) that may open the page */

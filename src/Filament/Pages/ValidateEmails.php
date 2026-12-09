@@ -54,10 +54,11 @@ final class ValidateEmails extends Page
         return [static::getNavigationGroup(), $this->getTitle()];
     }
 
-    /** @return array<string, string> */
+    /** @return array<string, bool|string> */
     protected function getViewData(): array
     {
         return [
+            'displayFlashMessages' => EmailsValidatorPlugin::get()->shouldDisplayFlashMessages(),
             'apiBase' => '/api/v1/email-validations',
             'csrfToken' => (string) csrf_token(),
             'assetBase' => asset(EmailsValidatorPlugin::ASSET_BASE),

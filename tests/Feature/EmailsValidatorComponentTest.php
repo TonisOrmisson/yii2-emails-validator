@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Andmemasin\EmailsValidator\Tests\Feature;
 
+use Andmemasin\EmailsValidator\Filament\EmailsValidatorPlugin;
 use Andmemasin\EmailsValidator\Tests\TestCase;
 use Illuminate\View\ViewException;
 use InvalidArgumentException;
@@ -155,7 +156,75 @@ final class EmailsValidatorComponentTest extends TestCase
         self::assertStringNotContainsString('insertAdjacentHTML', $javascript);
     }
 
-    /** @param array<string, string> $values */
+    public function testTheViewPassesTheFlashMessagesOptionOnByDefault(): void
+    {
+        $values = ['apiBase' => '/api/v1/email-validations', 'csrfToken' => 'token', 'assetBase' => '/assets'];
+
+        self::assertStringContainsString('display-flash-messages="1"', $this->renderBlade($values));
+        self::assertStringContainsString('display-flash-messages="1"', $this->renderBlade($values + ['displayFlashMessages' => true]));
+        self::assertStringContainsString('display-flash-messages="0"', $this->renderBlade($values + ['displayFlashMessages' => false]));
+    }
+
+    public function testThePluginOptionDecidesTheFlashMessages(): void
+    {
+        self::assertTrue(EmailsValidatorPlugin::make()->shouldDisplayFlashMessages());
+        self::assertFalse(EmailsValidatorPlugin::make()->displayFlashMessages(false)->shouldDisplayFlashMessages());
+    }
+
+    public function testEveryComponentTextIsTranslatedByTheView(): void
+    {
+        $javascript = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/ui/emails-validator.js');
+        // every capitalised string literal is a text, apart from the HTTP ones
+        preg_match_all("/'([A-Z][^']*)'/", $javascript, $matches);
+        $keys = array_values(array_unique(array_diff($matches[1], ['POST', 'Content-Type', 'X-CSRF-Token'])));
+        self::assertCount(25, $keys);
+
+        $catalog = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/lang/et.json'), true, 512, JSON_THROW_ON_ERROR);
+        $this->app->setLocale('et');
+        $output = $this->renderBlade(['apiBase' => '/api', 'csrfToken' => 'token', 'assetBase' => '/assets']);
+        self::assertSame(1, preg_match('/\smessages="([^"]*)"/', $output, $attribute));
+        $messages = json_decode(html_entity_decode($attribute[1]), true, 512, JSON_THROW_ON_ERROR);
+
+        foreach ($keys as $key) {
+            self::assertArrayHasKey($key, $catalog, $key);
+            self::assertSame($catalog[$key], $messages[$key] ?? null, $key);
+        }
+        self::assertSame('{count} e-posti aadressi ei läbinud kontrolli!', $messages['There were {count} e-mail addresses that failed validation!']);
+    }
+
+    public function testComponentRestoresTheOldPageLayout(): void
+    {
+        $javascript = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/ui/emails-validator.js');
+        $stylesheet = (string) file_get_contents(dirname(__DIR__, 2) . '/resources/ui/emails-validator.css');
+
+        foreach ([
+            // show/hide button on the input card, the input hidden after results and shown after errors
+            "this.t('Show/hide')",
+            "this.form.hidden = !show",
+            "this.showInput(false)",
+            "this.showInput(true)",
+            // row number column
+            "'#', 'E-mail address'",
+            "String(index + 1)",
+            // highlighted spaces
+            "space.classList.add('space')",
+            // the two messages, only with displayFlashMessages
+            "getAttribute('display-flash-messages') !== '0'",
+            "if (failed > 0)",
+            "{count: total, duration: this.duration(milliseconds)}",
+            // DNS and spoof columns only for the checks that ran
+            "...(checks.dns ? [['DNS check passed?', 'is_valid_dns']] : [])",
+            "...(checks.spoof ? [['Spoof check OK?', 'is_valid_spoof_check']] : [])",
+            // the old page left the line "0" out
+            ".filter((result) => result.address !== '0')",
+        ] as $contract) {
+            self::assertStringContainsString($contract, $javascript);
+        }
+        self::assertStringContainsString('.space', $stylesheet);
+        self::assertStringContainsString('.alert', $stylesheet);
+    }
+
+    /** @param array<string, mixed> $values */
     private function renderBlade(array $values): string
     {
         return view('emailsvalidator::index', $values)->render();
